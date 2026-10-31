@@ -1,4 +1,6 @@
-import { View, StyleSheet } from 'react-native'
+import { Platform, View, StyleSheet, Text as RNText } from 'react-native'
+import Constants from 'expo-constants';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text } from 'tamagui'
 import React, { useCallback, useState } from 'react';
 import MapView, { Marker } from 'react-native-maps'
@@ -7,13 +9,19 @@ import { listScans } from 'utils/ktcfs/api';
 import { getUser } from 'utils/ktcfs/session';
 import { LABEL_COLORS, displayName } from 'utils/ktcfs/display';
 import type { Garden, Scan } from 'utils/ktcfs/types';
+import { colors, font, space } from 'constants/theme';
 
-// Xã Đăk Mar, dùng khi tài khoản chưa có vườn
+// Bản phát hành Android cần Google Maps key, thiếu key mà mở MapView có thể làm app crash.
+// Khi phát triển (Expo Go) không cần key, iOS dùng Apple Maps.
+const MAPS_AVAILABLE =
+  __DEV__ || Platform.OS !== 'android' || !!Constants.expoConfig?.extra?.mapsEnabled;
+
+// Toàn vùng Tây Nguyên, dùng khi tài khoản chưa có vườn và chưa có lần chụp nào
 const DEFAULT_REGION = {
-  latitude: 14.5649,
-  longitude: 107.9234,
-  latitudeDelta: 0.08,
-  longitudeDelta: 0.08,
+  latitude: 13.5,
+  longitude: 108.0,
+  latitudeDelta: 6,
+  longitudeDelta: 6,
 };
 
 // Vườn của người dùng và các lần chụp ra bệnh của họ.
@@ -41,16 +49,29 @@ export default function Map() {
     }, [router])
   );
 
-  const firstCenter = gardens.find((garden) => garden.center)?.center;
-  const region = firstCenter
-    ? { ...DEFAULT_REGION, latitude: firstCenter.lat, longitude: firstCenter.lon, latitudeDelta: 0.03, longitudeDelta: 0.03 }
+  // Mở bản đồ tại vườn đầu tiên, không có vườn thì tại lần chụp gần nhất
+  const focus = gardens.find((garden) => garden.center)?.center ?? scans[0]?.location;
+  const region = focus
+    ? { latitude: focus.lat, longitude: focus.lon, latitudeDelta: 0.03, longitudeDelta: 0.03 }
     : DEFAULT_REGION;
   const shownLabels = [...new Set(scans.map((scan) => scan.result.label))];
+
+  if (!MAPS_AVAILABLE) {
+    return (
+      <View style={styles.unavailable}>
+        <Ionicons name="map" size={72} color={colors.primary} />
+        <RNText style={styles.unavailableTitle}>Bản đồ sắp có</RNText>
+        <RNText style={styles.unavailableText}>
+          Bản đồ vườn sẽ có ở bản cập nhật sau. Các chức năng khác vẫn dùng bình thường.
+        </RNText>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <MapView
-        key={firstCenter ? 'garden' : 'default'}
+        key={focus ? `${focus.lat},${focus.lon}` : 'default'}
         style={styles.map}
         initialRegion={region}
         mapType="hybrid"
@@ -107,6 +128,25 @@ export default function Map() {
 }
 
 const styles = StyleSheet.create({
+  unavailable: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    padding: space.lg,
+    backgroundColor: colors.background,
+  },
+  unavailableTitle: {
+    fontSize: font.title,
+    fontWeight: 'bold',
+    color: colors.text,
+  },
+  unavailableText: {
+    fontSize: font.body,
+    lineHeight: 27,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
   container: {
     flex: 1,
   },

@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Lá Cà Phê",
-    "slug": "expo-router-example",
+    "name": "Bác Sĩ Cà Phê",
+    "slug": "la-ca-phe",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
-    "userInterfaceStyle": "automatic",
+    "scheme": "basicaphe",
+    "userInterfaceStyle": "light",
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -18,10 +18,12 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#2E7D32"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ],
-      "package": "com.anonymous.exporouterexample"
+      "package": "vn.basicaphe.app",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -54,13 +56,15 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to photograph coffee leaves for disease diagnosis."
+          "cameraPermission": "Ứng dụng cần máy ảnh để chụp lá cà phê và kiểm tra bệnh.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to check that you are inside your coffee garden when photographing leaves."
+          "locationWhenInUsePermission": "Ứng dụng cần vị trí để xác nhận bạn đang đứng trong vườn cà phê khi chụp lá."
         }
       ],
       "expo-status-bar",
@@ -68,6 +72,17 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ee64c0f2-af8d-4db5-92f3-a14163548bf1"
+      }
+    },
+    "owner": "conanwinner"
   }
 }

@@ -40,7 +40,7 @@ export function LogoMark({ size = 56, onDark = false }: { size?: number; onDark?
   );
 }
 
-// Logo đầy đủ: biểu tượng + chữ "Lá Cà Phê". `light` dùng trên nền xanh đậm.
+// Logo đầy đủ: biểu tượng + chữ "Bác Sĩ Cà Phê". `light` dùng trên nền xanh đậm.
 export default function Logo({
   size = 48,
   light = false,
@@ -56,7 +56,7 @@ export default function Logo({
       <LogoMark size={size} onDark={light} />
       <View>
         <Text style={[styles.word, { fontSize, lineHeight: fontSize * 1.15 }]}>
-          <Text style={{ color: light ? "#fff" : colors.primaryDark }}>Lá </Text>
+          <Text style={{ color: light ? "#fff" : colors.primaryDark }}>Bác Sĩ </Text>
           <Text style={{ color: light ? "#FFE0B2" : colors.accent }}>Cà Phê</Text>
         </Text>
         {tagline && (

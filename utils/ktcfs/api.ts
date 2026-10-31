@@ -21,6 +21,11 @@ import type {
 
 export const GENERIC_ERROR = "Không gửi được yêu cầu, hãy thử lại.";
 export const NETWORK_ERROR = "NETWORK_ERROR";
+export const TIMEOUT_ERROR = "TIMEOUT_ERROR";
+
+// Giới hạn thời gian để request treo không làm app đợi vô hạn
+const DEFAULT_TIMEOUT_MS = 30 * 1000;
+const SCAN_TIMEOUT_MS = 90 * 1000; // nhận diện ảnh trên server mất nhiều thời gian hơn
 
 // Lỗi nghiệp vụ: {"detail": {"code", "message"}}. Lỗi kỹ thuật không có code
 // (detail là chuỗi hoặc danh sách) thì dùng câu chung của từng chỗ gọi.
@@ -68,6 +73,7 @@ type RequestOptions = {
   auth?: boolean;
   // Câu hiện cho người dùng khi lỗi không có code
   fallback?: string;
+  timeoutMs?: number;
 };
 
 async function send(path: string, options: RequestOptions, fallback: string) {
@@ -84,13 +90,32 @@ async function send(path: string, options: RequestOptions, fallback: string) {
     // Không tự đặt Content-Type: fetch tự thêm boundary cho multipart/form-data
     body = options.form;
   }
+  const controller = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Dùng race thay vì chỉ abort: bước đọc file trước khi gửi không nhận tín hiệu abort
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      reject(new Error("timeout"));
+    }, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  });
   try {
-    return await fetch(`${KTCFS_API_URL}${path}`, {
-      method: options.method ?? "GET",
-      headers,
-      body,
-    });
+    return await Promise.race([
+      fetch(`${KTCFS_API_URL}${path}`, {
+        method: options.method ?? "GET",
+        headers,
+        body,
+        signal: controller.signal,
+      }),
+      timeout,
+    ]);
   } catch (error) {
+    if (timedOut) {
+      if (__DEV__) console.warn("[ktcfs] request timed out", path);
+      throw new ApiError(0, "Máy chủ phản hồi quá lâu. Hãy thử gửi lại.", TIMEOUT_ERROR);
+    }
     // Bản phát triển: kèm lỗi gốc để biết là mất mạng thật hay request bị hỏng
     const detail = __DEV__ ? ` [${path}: ${String(error)}]` : "";
     if (__DEV__) console.warn("[ktcfs] fetch failed", path, error);
@@ -99,6 +124,8 @@ async function send(path: string, options: RequestOptions, fallback: string) {
       `Mất kết nối mạng. Kiểm tra mạng rồi thử lại.${detail}`,
       NETWORK_ERROR
     );
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -216,6 +243,7 @@ export type ScanUpload = {
 };
 
 export async function createScan(upload: ScanUpload) {
+  const startedAt = Date.now();
   const form = new FormData();
   if (Platform.OS === "web") {
     const blob = await (await fetch(upload.uri)).blob();
@@ -234,7 +262,12 @@ export async function createScan(upload: ScanUpload) {
     method: "POST",
     form,
     fallback: "Không gửi được ảnh, hãy chụp lại.",
+    timeoutMs: SCAN_TIMEOUT_MS,
   });
+  // Bản phát triển: in nguyên phản hồi ra Metro để đối chiếu với màn hình kết quả
+  if (__DEV__) {
+    console.info(`[ktcfs] POST /scans ${Date.now() - startedAt} ms`, JSON.stringify(scan));
+  }
   rememberScan(scan);
   return scan;
 }
@@ -258,23 +291,65 @@ export async function getScan(scanId: string) {
   return scan;
 }
 
-// Ảnh gốc cần cả 2 header nên không dùng thẳng URL trong <Image>: tải về rồi đổi
-// sang data URI (dùng được cả native lẫn web).
-export async function getScanImageUri(scanId: string) {
-  const cached = imageCache.get(scanId);
-  if (cached) return cached;
+// Tải ảnh tối đa 2 cái cùng lúc: mạng Android chỉ chạy 5 request đồng thời tới một máy chủ,
+// nếu ảnh chiếm hết chỗ thì lệnh gửi ảnh chụp phải xếp hàng và trông như bị treo.
+const MAX_IMAGE_DOWNLOADS = 2;
+const IMAGE_TIMEOUT_MS = 45 * 1000;
+let activeImageDownloads = 0;
+const imageQueue: (() => void)[] = [];
+const imagesInFlight = new Map<string, Promise<string>>();
+
+async function downloadScanImage(scanId: string) {
   const response = await request(`/scans/${encodeURIComponent(scanId)}/image`, {
     fallback: "Không tải được ảnh.",
   });
   const blob = await response.blob();
-  const uri = await new Promise<string>((resolve, reject) => {
+  return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new ApiError(0, "Không đọc được ảnh."));
     reader.readAsDataURL(blob);
   });
-  rememberScanImage(scanId, uri);
-  return uri;
+}
+
+async function downloadInQueue(scanId: string) {
+  if (activeImageDownloads >= MAX_IMAGE_DOWNLOADS) {
+    await new Promise<void>((resolve) => imageQueue.push(resolve));
+  }
+  activeImageDownloads++;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    // Bao cả bước đọc dữ liệu ảnh, để ảnh treo không giữ chỗ mãi
+    const uri = await Promise.race([
+      downloadScanImage(scanId),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new ApiError(0, "Tải ảnh quá lâu.", TIMEOUT_ERROR)),
+          IMAGE_TIMEOUT_MS
+        );
+      }),
+    ]);
+    rememberScanImage(scanId, uri);
+    return uri;
+  } finally {
+    clearTimeout(timer);
+    activeImageDownloads--;
+    imageQueue.shift()?.();
+  }
+}
+
+// Ảnh gốc cần cả 2 header nên không dùng thẳng URL trong <Image>: tải về rồi đổi
+// sang data URI (dùng được cả native lẫn web).
+export function getScanImageUri(scanId: string): Promise<string> {
+  const cached = imageCache.get(scanId);
+  if (cached) return Promise.resolve(cached);
+  // Trang chủ và Lịch sử cùng cần một ảnh thì chỉ tải một lần
+  let pending = imagesInFlight.get(scanId);
+  if (!pending) {
+    pending = downloadInQueue(scanId).finally(() => imagesInFlight.delete(scanId));
+    imagesInFlight.set(scanId, pending);
+  }
+  return pending;
 }
 
 const scanCache = new Map<string, Scan>();

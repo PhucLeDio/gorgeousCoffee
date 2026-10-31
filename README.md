@@ -1,4 +1,4 @@
-# Lá Cà Phê (Gorgeous Coffee)
+# Bác Sĩ Cà Phê (Gorgeous Coffee)
 
 Ứng dụng di động giúp nông dân kiểm tra bệnh lá cà phê: đứng trong vườn, chụp một
 tấm lá, app gửi ảnh lên hệ thống **KTCFS** và hiện kết quả (lá khỏe, bệnh gì, hay
@@ -164,7 +164,7 @@ Tùy chọn nhà phát triển → Chọn ứng dụng vị trí mô phỏng** (
    giữ lên bản đồ để đặt điểm.
 2. Bấm nút **Bắt đầu / Play**. Trên thanh thông báo sẽ có biểu tượng ứng dụng đang giả lập.
 
-**Bước 5. Mở lại Lá Cà Phê** trong Expo Go. Vào tab **Chụp lá**, ô định vị phải chuyển **màu
+**Bước 5. Mở lại Bác Sĩ Cà Phê** trong Expo Go. Vào tab **Chụp lá**, ô định vị phải chuyển **màu
 xanh**: "Định vị tốt ±x m".
 
 **Bước 6. Thử xong thì tắt giả lập**: bấm **Dừng** trong ứng dụng Fake GPS, rồi ở *Chọn ứng
@@ -198,7 +198,7 @@ thoại đã giả lập GPS vào vườn `dakmar_100` theo [mục 5](#5-giả-l
 
 ### Bước 1. Đăng nhập
 
-1. Mở app → màn **Đăng nhập** có logo **Lá Cà Phê**.
+1. Mở app → màn **Đăng nhập** có logo **Bác Sĩ Cà Phê**.
 2. Nhập số điện thoại và mật khẩu của tài khoản thử **Nông hộ 1** → **Đăng nhập**.
 3. Vào **Trang chủ**: thấy "Xin chào, …", "Xã Đăk Mar · 2 vườn".
 
@@ -276,6 +276,30 @@ Các biến trong `.env` được đọc qua [`constants/api.ts`](constants/api.
 - Vị trí file: [`app/(tabs)/index.tsx`](app/(tabs)/index.tsx)
 - Chỉ gọi khi `EXPO_PUBLIC_WEATHER_API_KEY` có giá trị.
 
+### Key Google Maps (chỉ cần cho bản build Android)
+
+Expo Go hiện bản đồ không cần key. Bản build thiếu key sẽ hiện "Bản đồ sắp có" ở tab Bản đồ.
+
+1. Vào [Google Cloud Console](https://console.cloud.google.com), tạo project và gắn tài
+   khoản thanh toán (bắt buộc, cần có thẻ).
+2. Vào **APIs & Services → Library**, bật **Maps SDK for Android**. Không bật API khác.
+3. Vào **APIs & Services → Credentials → Create credentials → API key**.
+4. Giới hạn key: ở **Application restrictions** chọn **Android apps**, thêm tên gói
+   `vn.basicaphe.app` với từng mã SHA-1 bên dưới. Ở **API restrictions** chỉ chọn
+   **Maps SDK for Android**.
+   - SHA-1 của bản build EAS: chạy `npx eas-cli credentials -p android`.
+   - SHA-1 của bản tải từ Google Play: Play Console → **Test and release → App integrity →
+     App signing**. Thiếu mã này thì bản tải từ Play không hiện được bản đồ.
+5. Vào **Billing → Budgets & alerts**, đặt cảnh báo ngân sách ở mức thấp. Mức này chỉ gửi
+   email, không tự chặn chi phí.
+6. Lưu key lên EAS (chạy lệnh rồi dán key khi được hỏi), sau đó build lại:
+
+```bash
+npx eas-cli env:set --name GOOGLE_MAPS_ANDROID_API_KEY --environment production --environment preview --visibility sensitive
+```
+
+> Không commit key và không gửi key vào nhóm chat chung.
+
 ### Các lệnh khác
 
 ```bash
@@ -292,4 +316,4 @@ npm run ios
 
 - `npm run web`: chỉ bản web (xem giao diện).
 - `npm run android` / `npm run ios`: build app riêng (cần Android SDK / Xcode). Biểu tượng
-  app, màn chờ và tên "Lá Cà Phê" chỉ hiện ở bản build riêng, không hiện trong Expo Go.
+  app, màn chờ và tên "Bác Sĩ Cà Phê" chỉ hiện ở bản build riêng, không hiện trong Expo Go.

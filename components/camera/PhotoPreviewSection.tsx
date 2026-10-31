@@ -63,7 +63,6 @@ const PhotoPreviewSection = ({
           icon="camera"
           variant={canResend ? "secondary" : "primary"}
           onPress={handleRetakePhoto}
-          disabled={sending}
         />
       </View>
     </ScrollView>

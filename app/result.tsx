@@ -73,13 +73,19 @@ export default function Result() {
         {uncertain ? (
           <>
             <Text style={ui.body}>Có thể là một trong hai bệnh:</Text>
-            {[result, result.top2!].map((item, index) => (
-              <View key={item.label} style={styles.candidate}>
-                <Text style={styles.candidateNumber}>{index + 1}</Text>
-                <Text style={styles.candidateText}>{displayName(item)}</Text>
-                <Text style={styles.candidatePercent}>{formatPercent(item.confidence)}</Text>
-              </View>
-            ))}
+            {/* Khả năng chính nổi bật, khả năng thứ hai nhỏ và nhạt hơn */}
+            <View style={styles.candidate}>
+              <Text style={styles.candidateNumber}>1</Text>
+              <Text style={styles.candidateText}>{displayName(result)}</Text>
+              <Text style={styles.candidatePercent}>{formatPercent(result.confidence)}</Text>
+            </View>
+            <View style={styles.candidateSecond}>
+              <Text style={styles.candidateSecondNumber}>2</Text>
+              <Text style={styles.candidateSecondText}>{displayName(result.top2!)}</Text>
+              <Text style={styles.candidateSecondPercent}>
+                {formatPercent(result.top2!.confidence)}
+              </Text>
+            </View>
             <Text style={[ui.body, { fontWeight: "bold" }]}>
               {result.note ||
                 "Hãy kiểm tra lại trên cây theo hướng dẫn bên dưới trước khi xử lý."}
@@ -265,6 +271,34 @@ const styles = StyleSheet.create({
   },
   candidatePercent: {
     fontSize: font.body,
+    color: colors.textMuted,
+  },
+  candidateSecond: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    paddingVertical: space.xs,
+    paddingHorizontal: space.sm,
+  },
+  candidateSecondNumber: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    textAlign: "center",
+    lineHeight: 24,
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#7A3E00",
+    backgroundColor: "#FFCC80",
+    overflow: "hidden",
+  },
+  candidateSecondText: {
+    flex: 1,
+    fontSize: font.small,
+    color: colors.textMuted,
+  },
+  candidateSecondPercent: {
+    fontSize: font.small,
     color: colors.textMuted,
   },
   sectionHeader: {

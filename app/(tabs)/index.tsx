@@ -304,8 +304,8 @@ export default function Home() {
               <Text style={styles.weatherTemp}>{Math.round(weather.temp_c)}°C</Text>
               <Text style={ui.body}>{weather.condition}</Text>
               <Text style={ui.muted}>
-                Trạm gần nhất: {weather.location} · Gió {Math.round(weather.wind_kph)} km/h ·
-                Độ ẩm {weather.humidity}%
+                Khu vực {weather.location} · Gió {Math.round(weather.wind_kph)} km/h · Độ ẩm{" "}
+                {weather.humidity}%
               </Text>
             </View>
           </Card>

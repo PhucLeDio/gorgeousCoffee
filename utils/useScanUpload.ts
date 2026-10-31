@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
-import { ApiError, createScan, rememberScanImage } from "utils/ktcfs/api";
+import { ApiError, TIMEOUT_ERROR, createScan, rememberScanImage } from "utils/ktcfs/api";
 import { MAX_CAPTURE_AGE_MS, toIsoWithOffset } from "utils/ktcfs/capture";
 
 export type CapturedLeaf = {
@@ -26,13 +26,20 @@ export function useScanUpload(photo: CapturedLeaf) {
   const [canResend, setCanResend] = useState(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sendingRef = useRef(false);
+  const mounted = useRef(true);
 
   const clearTimer = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
 
-  useEffect(() => clearTimer, []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimer();
+    };
+  }, []);
 
   const send = useCallback(async () => {
     if (sendingRef.current) return;
@@ -58,14 +65,20 @@ export function useScanUpload(photo: CapturedLeaf) {
         capturedAt: toIsoWithOffset(photo.capturedAt),
       });
       rememberScanImage(scan.scan_id, photo.uri);
+      // Người dùng đã bấm "Chụp lại" trong lúc chờ: không tự chuyển màn nữa
+      if (!mounted.current) return;
       router.push({ pathname: "/result", params: { scan_id: scan.scan_id } });
     } catch (e) {
+      if (!mounted.current) return;
       const apiError =
         e instanceof ApiError ? e : new ApiError(0, "Không gửi được ảnh, hãy chụp lại.");
       setError(apiError.message);
-      // Gửi lại có ích khi mất mạng, server bận (503) hoặc vượt giới hạn (429, thử lại sau).
-      // Các lỗi 4xx khác (ngoài vườn, GPS kém, ảnh tối...) cần người dùng chụp lại.
-      setCanResend(apiError.retryable || apiError.status === 429);
+      // Gửi lại có ích khi mất mạng, server bận (503), vượt giới hạn (429, thử lại sau) hoặc
+      // chờ quá lâu. Các lỗi 4xx khác (ngoài vườn, GPS kém, ảnh tối...) cần người dùng chụp lại.
+      // Chờ quá lâu thì không tự gửi lại: server có thể đã nhận ảnh, gửi thêm dễ bị trùng.
+      setCanResend(
+        apiError.retryable || apiError.status === 429 || apiError.code === TIMEOUT_ERROR
+      );
       if (apiError.retryable) {
         const delay =
           apiError.status === 503 ? RETRY_AFTER_UNAVAILABLE_MS : RETRY_AFTER_OFFLINE_MS;

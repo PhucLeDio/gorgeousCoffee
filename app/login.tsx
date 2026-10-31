@@ -57,7 +57,7 @@ export default function AuthScreen() {
         <View style={styles.brand}>
           <LogoMark size={104} onDark />
           <Text style={styles.appName}>
-            Lá <Text style={{ color: "#FFE0B2" }}>Cà Phê</Text>
+            Bác Sĩ <Text style={{ color: "#FFE0B2" }}>Cà Phê</Text>
           </Text>
           <Text style={styles.tagline}>Chụp lá – biết bệnh – chữa kịp thời</Text>
         </View>

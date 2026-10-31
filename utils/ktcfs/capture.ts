@@ -15,8 +15,8 @@ export const PHOTO_ASPECT = 3 / 4;
 export const LEAF_FRAME = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
 
 // Cắt theo khung đặt lá rồi thu về JPEG cạnh dài ~1600 px, chất lượng 80 (~150–300 KB).
-// expo-camera đã xoay điểm ảnh đúng chiều, và ảnh lưu lại từ image-manipulator
-// không còn cờ xoay EXIF, nên server nhận ảnh đúng chiều, không bị xoay lần nữa.
+// image-manipulator đọc ảnh theo cờ xoay EXIF rồi lưu ra điểm ảnh đúng chiều, không còn
+// cờ xoay, nên server không xoay ảnh lần nữa.
 export async function prepareScanImage(uri: string) {
   const original = await ImageManipulator.manipulate(uri).renderAsync();
   let context = ImageManipulator.manipulate(original);

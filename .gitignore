@@ -48,3 +48,6 @@ ios
 android
 
 docs/
+
+# Bản build, có chứa khóa API
+store/builds/

@@ -8,10 +8,9 @@ import type { KtcfsUser } from "utils/ktcfs/types";
 import { BigButton, Card, MenuRow, SectionTitle, ui } from "components/ui";
 import { colors, font, radius, space } from "constants/theme";
 
+// Chỉ ghi vai trò đã xác nhận từ API; vai trò khác thì không hiện thay vì đoán tên
 const ROLE_LABELS: Record<string, string> = {
   citizen_user: "Nông hộ",
-  cooperative_user: "Hợp tác xã",
-  commune_officer: "Cán bộ xã",
 };
 
 // Hỏi lại trước khi đăng xuất để tránh bấm nhầm
@@ -70,7 +69,7 @@ export default function Profile() {
           <Text style={ui.body}>{user?.phone}</Text>
           {user && (
             <Text style={ui.muted}>
-              {ROLE_LABELS[user.role] ?? user.role} · Xã {user.commune_name}
+              {ROLE_LABELS[user.role] ? `${ROLE_LABELS[user.role]} · ` : ""}Xã {user.commune_name}
             </Text>
           )}
         </View>

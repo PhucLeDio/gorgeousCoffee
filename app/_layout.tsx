@@ -77,7 +77,6 @@ function RootLayoutNav() {
         <Stack.Screen name="result" options={{ title: 'Kết quả kiểm tra' }} />
         <Stack.Screen name="diseases" options={{ title: 'Tra cứu bệnh' }} />
         <Stack.Screen name="fullText" options={{ title: '' }} />
-        <Stack.Screen name="information" options={{ title: 'Thông tin cá nhân' }} />
 
         <Stack.Screen
           name="modal"
