@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="ground" cx="42%" cy="34%" r="75%">
+      <stop offset="0" stop-color="#1F6B3A"/>
+      <stop offset="1" stop-color="#0D3B23"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3DC94"/>
+      <stop offset="1" stop-color="#C4943A"/>
+    </linearGradient>
+    <linearGradient id="bean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A34"/><stop offset="1" stop-color="#4A2A17"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="url(#ground)"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="url(#gold)" stroke-width="1.1"/>
+  <!-- Lá phụ -->
+  <path d="M27 41 C19 41 13 37 10.5 30 C18 27.5 25 31 27 41 Z" fill="#6FA84F"/>
+  <path d="M26 39.5 C21.5 36 17.5 33 13.5 31.2" stroke="#0D3B23" stroke-width="0.9" stroke-linecap="round" fill="none"/>
+  <!-- Lá chính -->
+  <path d="M24 44 C18 28 27 14 47 10 C53 28 43 43 24 44 Z" fill="url(#gold)"/>
+  <path d="M24.8 43 C30 33 36.5 23 45.5 12.5" stroke="#0D3B23" stroke-width="1.25" stroke-linecap="round" fill="none"/>
+  <path d="M28.8 36.6 C26.8 33.2 26 29.8 26.2 26.6 M33.4 29.6 C31.8 26 31.6 22.8 32.4 19.4 M38.2 22.8 C37.2 20.4 37.2 18 37.8 15.6 M29.4 35.6 C33.2 36.6 37 36.4 41 34.8 M34 28.8 C37.6 29.6 41.2 29.2 45 27.4 M38.8 22 C41.4 22.4 44 22 46.8 20.8" stroke="#0D3B23" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+  <!-- Hạt cà phê -->
+  <g transform="translate(41.5 45.5) rotate(-32)">
+    <ellipse rx="10.2" ry="7.2" fill="url(#bean)" stroke="#F3DC94" stroke-width="1"/>
+    <path d="M-9.4 0.6 C-5 -3.2 -1.6 3.4 2.4 0.2 C4.8 -1.7 7 -1.7 9.4 -0.6" stroke="#F3DC94" stroke-width="1.25" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

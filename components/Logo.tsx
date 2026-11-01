@@ -1,42 +1,28 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { colors } from "constants/theme";
 
-// Biểu tượng: chiếc lá cà phê trên nền tròn, kèm một quả cà phê chín.
-// `onDark`: nền tròn trắng, lá xanh, dùng trên nền xanh đậm cho khỏi chìm.
+// Biểu tượng: lá vàng và hạt cà phê trên huy hiệu xanh đậm, xuất từ
+// store/brand/logo.svg. `onDark`: thêm viền kem để huy hiệu không chìm vào nền xanh.
 export function LogoMark({ size = 56, onDark = false }: { size?: number; onDark?: boolean }) {
-  const bg = onDark ? "#fff" : colors.primary;
-  const leaf = onDark ? colors.primary : "#fff";
+  const inset = onDark ? Math.max(2, Math.round(size * 0.04)) : 0;
+  const inner = size - inset * 2;
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Circle cx={32} cy={32} r={32} fill={bg} />
-      {/* Lá */}
-      <Path d="M13 47 C11 27 27 12 48 12 C49 33 35 48 13 47 Z" fill={leaf} />
-      <Path
-        d="M15 45 C23 37 32 28 44 16"
-        stroke={bg}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        fill="none"
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        padding: inset,
+        backgroundColor: onDark ? "#FFF8E7" : "transparent",
+      }}
+    >
+      <Image
+        source={require("../assets/images/logo-mark.png")}
+        style={{ width: inner, height: inner }}
+        accessibilityIgnoresInvertColors
       />
-      <Path
-        d="M22.5 37.5 C21 34 21 31 21.5 28 M29.5 30.5 C29 27 29.5 23.5 30.5 21 M24.5 35.5 C28 36.5 31 36.5 34 35.5 M32 28 C35 29 38 28.5 41 27"
-        stroke={bg}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        fill="none"
-      />
-      {/* Quả cà phê chín */}
-      <Circle cx={46} cy={46} r={9.5} fill="#C62828" stroke={bg} strokeWidth={2.5} />
-      <Path
-        d="M46 39 C43.5 42.5 48.5 47.5 46 53"
-        stroke="#7F1D1D"
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        fill="none"
-      />
-    </Svg>
+    </View>
   );
 }
 

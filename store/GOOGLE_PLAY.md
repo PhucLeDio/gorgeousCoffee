@@ -70,9 +70,10 @@ Cần đối chiếu lại với KTCFS trước khi nộp. Dữ liệu ứng d�
 | Vị trí chính xác | Lấy thời tiết tại chỗ | WeatherAPI | Không |
 | Ảnh chụp lá | Nhận diện bệnh, lưu lịch sử | KTCFS | Có khi chụp |
 
-- Dữ liệu được mã hóa khi truyền (HTTPS).
+- Dữ liệu được mã hóa khi truyền (HTTPS) và khi lưu trên máy chủ.
+- Dữ liệu lưu lâu dài, không tự động xóa theo thời gian; chỉ cán bộ xã xem được vị trí trên bản đồ của xã.
 - Ứng dụng không chạy định vị ở chế độ nền và không có quảng cáo.
-- Cách yêu cầu xóa dữ liệu và tài khoản: [xác nhận với KTCFS].
+- Cách yêu cầu xóa dữ liệu và tài khoản: gửi email cho cán bộ xã, hoặc admin@shieldnet.asia để được chuyển tiếp.
 
 ## Các khai báo khác
 
