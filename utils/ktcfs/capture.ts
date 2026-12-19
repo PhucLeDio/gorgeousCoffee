@@ -16,15 +16,16 @@ export const LEAF_FRAME = { x: 0.1, y: 0.1, width: 0.8, height: 0.8 };
 
 // Cắt theo khung đặt lá rồi thu về JPEG cạnh dài ~1600 px, chất lượng 80 (~150–300 KB).
 // image-manipulator đọc ảnh theo cờ xoay EXIF rồi lưu ra điểm ảnh đúng chiều, không còn
-// cờ xoay, nên server không xoay ảnh lần nữa.
-export async function prepareScanImage(uri: string) {
+// cờ xoay, nên server không xoay ảnh lần nữa. Ảnh chọn từ thư viện (chỉ để test) không
+// chụp theo khung nên truyền cropToFrame = false để giữ nguyên khung hình.
+export async function prepareScanImage(uri: string, cropToFrame = true) {
   const original = await ImageManipulator.manipulate(uri).renderAsync();
   let context = ImageManipulator.manipulate(original);
   let width = original.width;
   let height = original.height;
 
   // Chỉ cắt khi ảnh dọc như khung ngắm; ảnh ngang bất thường thì gửi nguyên ảnh
-  if (height >= width) {
+  if (cropToFrame && height >= width) {
     const crop = {
       originX: Math.round(width * LEAF_FRAME.x),
       originY: Math.round(height * LEAF_FRAME.y),

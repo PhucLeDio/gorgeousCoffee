@@ -9,3 +9,7 @@ export const KTCFS_API_URL =
 export const KTCFS_API_KEY = process.env.EXPO_PUBLIC_KTCFS_API_KEY ?? "";
 
 export const WEATHER_API_KEY = process.env.EXPO_PUBLIC_WEATHER_API_KEY ?? "";
+
+// Cờ test: EXPO_PUBLIC_FLAG_TEST=true thì tab Chụp có thêm nút chọn ảnh từ thư viện (ảnh
+// vẫn gửi kèm GPS hiện tại và giờ lúc chọn). Thiếu hoặc false thì không có chức năng này.
+export const FLAG_TEST = process.env.EXPO_PUBLIC_FLAG_TEST === "true";

@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Location from "expo-location";
+import * as ImagePicker from "expo-image-picker";
 import PhotoPreviewSection from "../../components/camera/PhotoPreviewSection";
 import { useFocusEffect, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -17,11 +18,13 @@ import { CapturedLeaf } from "utils/useScanUpload";
 import {
   GOOD_ACCURACY_M,
   LEAF_FRAME,
+  MAX_ACCURACY_M,
   PHOTO_ASPECT,
   prepareScanImage,
 } from "utils/ktcfs/capture";
 import { colors, font, radius, space } from "constants/theme";
 import { BigButton } from "components/ui";
+import { FLAG_TEST } from "constants/api";
 
 type GpsFix = { lat: number; lon: number; accuracy: number; timestamp: number };
 
@@ -32,7 +35,8 @@ const STEADY_DELAY_MS = 600;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Ảnh chỉ được chụp bằng camera trong app (không chọn từ thư viện), khi người dùng
-// đang đứng trong vườn và GPS đủ chính xác (quy tắc chụp của KTCFS).
+// đang đứng trong vườn và GPS đủ chính xác (quy tắc chụp của KTCFS). Riêng bản test
+// (FLAG_TEST) có thêm nút chọn ảnh có sẵn.
 export default function Camera() {
   const router = useRouter();
   const cameraRef = useRef<CameraView | null>(null);
@@ -133,6 +137,35 @@ export default function Camera() {
       alert("Không chụp được ảnh, hãy thử lại.");
     } finally {
       setSteadying(false);
+      setProcessing(false);
+    }
+  };
+
+  // Chỉ để test (FLAG_TEST): chọn ảnh có sẵn trong máy. Server vẫn đòi vị trí và giờ
+  // chụp, nên gửi kèm GPS hiện tại (sai số dưới mức server nhận) và giờ lúc chọn ảnh.
+  const galleryReady = !!fix && !!fixFresh && fix.accuracy <= MAX_ACCURACY_M;
+  const handlePickPhoto = async () => {
+    if (!fix || !galleryReady || processing) return;
+    const position = fix;
+    setProcessing(true);
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 1,
+      });
+      if (picked.canceled || !picked.assets[0]) return;
+      const image = await prepareScanImage(picked.assets[0].uri, false);
+      setPhoto({
+        uri: image.uri,
+        lat: position.lat,
+        lon: position.lon,
+        accuracyM: position.accuracy,
+        capturedAt: new Date(),
+      });
+    } catch (error) {
+      console.error("Error picking photo:", error);
+      alert("Không mở được ảnh, hãy thử lại.");
+    } finally {
       setProcessing(false);
     }
   };
@@ -245,7 +278,20 @@ export default function Camera() {
           <Text style={styles.shutterLabel}>{shutterLabel}</Text>
         </View>
 
-        <View style={styles.sideButtonSpacer} />
+        {FLAG_TEST ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Chọn ảnh có sẵn (thử nghiệm)"
+            style={[styles.sideButton, (!galleryReady || processing) && styles.shutterDisabled]}
+            onPress={handlePickPhoto}
+            disabled={!galleryReady || processing}
+          >
+            <Ionicons name="images-outline" size={30} color="white" />
+            <Text style={styles.sideLabel}>Chọn ảnh</Text>
+          </Pressable>
+        ) : (
+          <View style={styles.sideButtonSpacer} />
+        )}
       </View>
     </View>
   );
