@@ -77,7 +77,6 @@
         "expo-image-picker",
         {
           "photosPermission": "Ứng dụng cần đọc ảnh trong máy để thử kiểm tra bệnh lá.",
-          "cameraPermission": false,
           "microphonePermission": false
         }
       ]
